@@ -186,7 +186,8 @@ func (u *updater) menu() *fyne.MainMenu {
 	return fyne.NewMainMenu(menu)
 }
 
-// showLicenses shows the license of this program, and that of EnergyPlus for the Transition program that is built in.
+// showLicenses shows the licenses of this program, of EnergyPlus for the Transition program that is built in, and of the
+// libraries.
 func (u *updater) showLicenses() {
 	text := func(license string) fyne.CanvasObject {
 		label := widget.NewLabel(strings.ReplaceAll(license, "\r", ""))
@@ -196,10 +197,37 @@ func (u *updater) showLicenses() {
 	tabs := container.NewAppTabs(
 		container.NewTabItem("UpdateIDF", text(license)),
 		container.NewTabItem("Transition (EnergyPlus)", text(energyPlusLicense)),
+		container.NewTabItem(tr("Libraries"), libraryView()),
 	)
 	d := dialog.NewCustom(tr("Licenses..."), "OK", tabs, u.window)
 	d.Resize(fyne.NewSize(820, 560))
 	d.Show()
+}
+
+// libraryView is a list of the libraries, with the license of the selected one next to it.
+func libraryView() fyne.CanvasObject {
+	all := libraries()
+	text := widget.NewLabel("")
+	text.Wrapping = fyne.TextWrapWord
+	scroll := container.NewVScroll(text)
+	list := widget.NewList(
+		func() int { return len(all) },
+		func() fyne.CanvasObject {
+			label := widget.NewLabel("")
+			label.Truncation = fyne.TextTruncateEllipsis
+			return label
+		},
+		func(i widget.ListItemID, item fyne.CanvasObject) {
+			item.(*widget.Label).SetText(strings.ReplaceAll(all[i].names, "\n", ", "))
+		})
+	list.OnSelected = func(i widget.ListItemID) {
+		text.SetText(all[i].names + "\n\n" + all[i].text)
+		scroll.ScrollToTop()
+	}
+	list.Select(0)
+	split := container.NewHSplit(list, scroll)
+	split.Offset = 0.35
+	return split
 }
 
 // refresh shows the state of the list and of the conversion.

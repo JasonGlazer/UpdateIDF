@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -129,6 +130,32 @@ func TestLicenses(t *testing.T) {
 	}
 	if !strings.Contains(license, "BSD 3-Clause") || !strings.Contains(energyPlusLicense, "EnergyPlus") {
 		t.Error("a license is missing")
+	}
+}
+
+// The license of every library must be there: run "go run ./tools/licenses" when this fails.
+func TestLibraryLicenses(t *testing.T) {
+	names := map[string]bool{}
+	for _, l := range libraries() {
+		if len(l.text) < 500 {
+			t.Error(l.names, "has no license text")
+		}
+		for _, name := range strings.Split(l.names, "\n") {
+			names[name] = true
+		}
+	}
+	out, err := exec.Command("go", "list", "-deps", "-f", "{{with .Module}}{{if not .Main}}{{.Path}}{{end}}{{end}}", ".").Output()
+	if err != nil {
+		t.Fatal(err)
+	}
+	modules := strings.Fields(string(out))
+	if len(modules) == 0 {
+		t.Error("no libraries found")
+	}
+	for _, name := range append(modules, "Go", "winpthreads", "MinGW-w64 runtime", "Material Design icons") {
+		if !names[name] {
+			t.Error("no license for", name)
+		}
 	}
 }
 

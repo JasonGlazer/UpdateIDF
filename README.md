@@ -38,9 +38,10 @@ It was tried only on Windows.
 BSD 3-Clause, see `LICENSE`. That is also the license of the C++ Transition program that is built in. That program is based on
 the Fortran Transition programs of EnergyPlus but contains none of their Fortran code. Its object definitions and lists of
 variables come from EnergyPlus files. The EnergyPlus license, a BSD license with additional terms, is in
-`LICENSE-EnergyPlus.txt`. Include both files when you distribute the source. The program
-itself shows them with Menu, Licenses.
+`LICENSE-EnergyPlus.txt`. Include all three license files when you distribute the source. The
+program itself shows them with Menu, Licenses.
 
-The libraries that are used, such as Fyne, have their own licenses.
+The licenses of Fyne, the other libraries, and the fonts and icons are in `LICENSE-libraries.txt`. After a change of the
+libraries in `go.mod`, write that file again with `go run ./tools/licenses`; a test fails when one is missing.
 
 This is not an official EnergyPlus product.
