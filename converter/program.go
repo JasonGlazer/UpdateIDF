@@ -37,7 +37,7 @@ func Program() (string, error) {
 	if err != nil {
 		return "", err
 	}
-	folder := filepath.Join(cache, "IDFVersionUpdater", fmt.Sprintf("%x", sha256.Sum256(data))[:16])
+	folder := filepath.Join(cache, "UpdateIDF", fmt.Sprintf("%x", sha256.Sum256(data))[:16])
 	path := filepath.Join(folder, name)
 	if there, err := os.ReadFile(path); err == nil && bytes.Equal(there, data) {
 		return path, nil

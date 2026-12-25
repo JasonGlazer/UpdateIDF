@@ -18,7 +18,7 @@ import (
 	"fyne.io/fyne/v2/widget"
 	"github.com/ncruces/zenity"
 
-	"github.com/JasonGlazer/IDFVersionUpdaterGo/converter"
+	"github.com/JasonGlazer/UpdateIDF/converter"
 )
 
 // onWindow calls a function in the goroutine of the window. The tests replace it.
@@ -59,7 +59,7 @@ type updater struct {
 func newUpdater(a fyne.App, c *converter.Converter, problem error) *updater {
 	u := &updater{app: a, converter: c, selected: -1}
 	setLanguage(a.Preferences().StringWithFallback("language", "en"))
-	u.window = a.NewWindow("IDF Version Updater")
+	u.window = a.NewWindow("UpdateIDF")
 	u.window.SetMaster()
 	u.window.Resize(fyne.NewSize(960, 680))
 	u.window.SetOnDropped(func(_ fyne.Position, items []fyne.URI) {

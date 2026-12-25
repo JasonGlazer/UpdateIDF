@@ -1,4 +1,4 @@
-module github.com/JasonGlazer/IDFVersionUpdaterGo
+module github.com/JasonGlazer/UpdateIDF
 
 go 1.25.0
 

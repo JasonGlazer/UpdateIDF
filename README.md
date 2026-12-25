@@ -1,4 +1,4 @@
-# IDF Version Updater in Go (prototype)
+# UpdateIDF (prototype)
 
 A window that converts EnergyPlus input files to a newer version: drop files or folders on it, choose the version, press
 Convert, and see what happened to each file. It is written in [Go](https://go.dev) with [Fyne](https://fyne.io), and does the same
@@ -14,7 +14,7 @@ newer gets the version that `go.mod` asks for by itself.
 
 1. Put the Transition program for this system in `converter/program` (see the note there). On Windows use one that was built with
    gcc, because it needs no other files.
-2. Run `go build -ldflags "-s -w -H=windowsgui" -o IDFVersionUpdater.exe .` or, on Windows, `build.bat`.
+2. Run `go build -ldflags "-s -w -H=windowsgui" -o UpdateIDF.exe .` or, on Windows, `build.bat`.
    On Mac and Linux leave out `-H=windowsgui` and `.exe`. The first build takes several minutes.
 
 `go test ./...` runs the tests.

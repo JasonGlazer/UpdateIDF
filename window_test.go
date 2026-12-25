@@ -10,7 +10,7 @@ import (
 	"fyne.io/fyne/v2/storage"
 	"fyne.io/fyne/v2/test"
 
-	"github.com/JasonGlazer/IDFVersionUpdaterGo/converter"
+	"github.com/JasonGlazer/UpdateIDF/converter"
 )
 
 // These tests use the window without a screen, and the real Transition program.

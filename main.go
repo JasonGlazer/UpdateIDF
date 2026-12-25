@@ -1,4 +1,4 @@
-// The IDF Version Updater: drop EnergyPlus input files on the window and convert them to a newer version.
+// UpdateIDF: drop EnergyPlus input files on the window and convert them to a newer version.
 package main
 
 import (
@@ -6,11 +6,11 @@ import (
 
 	"fyne.io/fyne/v2/app"
 
-	"github.com/JasonGlazer/IDFVersionUpdaterGo/converter"
+	"github.com/JasonGlazer/UpdateIDF/converter"
 )
 
 func main() {
-	a := app.NewWithID("io.github.jasonglazer.idfversionupdater")
+	a := app.NewWithID("io.github.jasonglazer.updateidf")
 	var c *converter.Converter
 	program, err := converter.Program()
 	if err == nil {
