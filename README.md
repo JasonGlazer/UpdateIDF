@@ -1,0 +1,34 @@
+# IDF Version Updater in Go (prototype)
+
+A window that converts EnergyPlus input files to a newer version: drop files or folders on it, choose the version, press
+Convert, and see what happened to each file. It is written in [Go](https://go.dev) with [Fyne](https://fyne.io), and does the same
+as the prototype in Python (the branch `drag-and-drop-cpp` of EnergyPlusTransitionTools).
+
+The conversion is done by the C++ [Transition program](https://github.com/JasonGlazer/TransitionCpp), which is built into this
+program. The result is one file that needs no installation, no Python, and no EnergyPlus.
+
+## Building
+
+Needed: Go, and a C compiler for Fyne (gcc on Windows, Xcode's on Mac, gcc and the X11 and OpenGL headers on Linux). Go 1.21 or
+newer gets the version that `go.mod` asks for by itself.
+
+1. Put the Transition program for this system in `converter/program` (see the note there). On Windows use one that was built with
+   gcc, because it needs no other files.
+2. Run `go build -ldflags "-s -w -H=windowsgui" -o IDFVersionUpdater.exe .` or, on Windows, `build.bat`.
+   On Mac and Linux leave out `-H=windowsgui` and `.exe`. The first build takes several minutes.
+
+`go test ./...` runs the tests.
+
+## The code
+
+| | |
+|---|---|
+| `converter/converter.go` | runs the Transition program on copies in a temporary folder and saves the result |
+| `converter/files.go` | finds input files, reads their version, finds the installed EnergyPlus |
+| `converter/program.go` | the Transition program that is built in; `ENERGYPLUS_TRANSITION_PROGRAM` chooses another one |
+| `window.go` | the window |
+| `translations` | Spanish and French; a text that is missing there is shown in English |
+
+No existing file is overwritten, except the original when "Replace the original" is chosen, and then a copy of it is made first.
+
+It was tried only on Windows. This is not an official EnergyPlus product.
