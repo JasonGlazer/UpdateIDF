@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
@@ -117,6 +118,17 @@ func TestDropAndRemove(t *testing.T) {
 	test.Tap(u.remove)
 	if len(u.files) != 0 || !u.hint.Visible() || !u.remove.Disabled() {
 		t.Error("not removed")
+	}
+}
+
+func TestLicenses(t *testing.T) {
+	u, _ := setup(t, 0)
+	u.showLicenses()
+	if u.window.Canvas().Overlays().Top() == nil {
+		t.Error("the licenses are not shown")
+	}
+	if !strings.Contains(license, "BSD 3-Clause") || !strings.Contains(energyPlusLicense, "EnergyPlus") {
+		t.Error("a license is missing")
 	}
 }
 

@@ -182,8 +182,24 @@ func (u *updater) menu() *fyne.MainMenu {
 	}
 	menu.Items = append(menu.Items, fyne.NewMenuItemSeparator(), fyne.NewMenuItem(tr("About..."), func() {
 		dialog.ShowInformation(tr("About..."), tr("ABOUT"), u.window)
-	}))
+	}), fyne.NewMenuItem(tr("Licenses..."), u.showLicenses))
 	return fyne.NewMainMenu(menu)
+}
+
+// showLicenses shows the license of this program, and that of EnergyPlus for the Transition program that is built in.
+func (u *updater) showLicenses() {
+	text := func(license string) fyne.CanvasObject {
+		label := widget.NewLabel(strings.ReplaceAll(license, "\r", ""))
+		label.Wrapping = fyne.TextWrapWord
+		return container.NewVScroll(label)
+	}
+	tabs := container.NewAppTabs(
+		container.NewTabItem("UpdateIDF", text(license)),
+		container.NewTabItem("Transition (EnergyPlus)", text(energyPlusLicense)),
+	)
+	d := dialog.NewCustom(tr("Licenses..."), "OK", tabs, u.window)
+	d.Resize(fyne.NewSize(820, 560))
+	d.Show()
 }
 
 // refresh shows the state of the list and of the conversion.

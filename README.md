@@ -31,4 +31,16 @@ newer gets the version that `go.mod` asks for by itself.
 
 No existing file is overwritten, except the original when "Replace the original" is chosen, and then a copy of it is made first.
 
-It was tried only on Windows. This is not an official EnergyPlus product.
+It was tried only on Windows.
+
+## License
+
+BSD 3-Clause, see `LICENSE`. That is also the license of the C++ Transition program that is built in. That program is based on
+the Fortran Transition programs of EnergyPlus but contains none of their Fortran code. Its object definitions and lists of
+variables come from EnergyPlus files. The EnergyPlus license, a BSD license with additional terms, is in
+`LICENSE-EnergyPlus.txt`. Include both files when you distribute the source. The program
+itself shows them with Menu, Licenses.
+
+The libraries that are used, such as Fyne, have their own licenses.
+
+This is not an official EnergyPlus product.
