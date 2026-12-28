@@ -18,7 +18,7 @@ newer gets the version that `go.mod` asks for by itself.
 
 `go test ./...` runs the tests.
 
-GitHub does all this on Windows, Linux and Mac for every push (`.github/workflows/build.yml`); the programs are under "Artifacts"
+GitHub does all this on Windows, Linux and Mac (Intel) for every push (`.github/workflows/build.yml`); the programs are under "Artifacts"
 of each run on the Actions page. Pushing a tag such as `v0.1.0` also puts them in a draft release, to be checked and published
 by hand. The version of the Transition program that is built in is set at the top of that file.
 

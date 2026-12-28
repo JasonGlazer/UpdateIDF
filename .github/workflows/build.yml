@@ -13,7 +13,7 @@ permissions:
 
 env:
   # The version of https://github.com/JasonGlazer/TransitionCpp that is built in
-  TRANSITION: 8f1ae1606ad20e7bf80ffe723a7487b7f443d007
+  TRANSITION: 731f0182149d691469d81eb5551890b67caa81ab # v0.1.0
 
 jobs:
   build:
@@ -23,7 +23,8 @@ jobs:
         include:
           - {system: windows-x64, runner: windows-2022}
           - {system: linux-x64, runner: ubuntu-24.04}
-          - {system: macos-arm64, runner: macos-15}
+          # Not yet built for Apple Silicon: GitHub had no free machine (December 2026). To add it:
+          # - {system: macos-arm64, runner: macos-15}
           - {system: macos-x64, runner: macos-15-intel}
     name: ${{ matrix.system }}
     runs-on: ${{ matrix.runner }}
