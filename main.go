@@ -2,15 +2,21 @@
 package main
 
 import (
+	_ "embed"
 	"os"
 
+	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/app"
 
 	"github.com/JasonGlazer/UpdateIDF/converter"
 )
 
+//go:embed icon.png
+var icon []byte
+
 func main() {
 	a := app.NewWithID("io.github.jasonglazer.updateidf")
+	a.SetIcon(fyne.NewStaticResource("icon.png", icon))
 	var c *converter.Converter
 	program, err := converter.Program()
 	if err == nil {

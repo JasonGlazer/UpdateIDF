@@ -1,0 +1,130 @@
+# Builds and tests the program on every system. A tag such as v0.1.0 also makes a draft release with the programs.
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  # The version of https://github.com/JasonGlazer/TransitionCpp that is built in
+  TRANSITION: 8f1ae1606ad20e7bf80ffe723a7487b7f443d007
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {system: windows-x64, runner: windows-2022}
+          - {system: linux-x64, runner: ubuntu-24.04}
+          - {system: macos-arm64, runner: macos-15}
+          - {system: macos-x64, runner: macos-15-intel}
+    name: ${{ matrix.system }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    env:
+      CGO_ENABLED: "1"
+      MACOSX_DEPLOYMENT_TARGET: "12.0"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: JasonGlazer/TransitionCpp
+          ref: ${{ env.TRANSITION }}
+          path: transition
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - name: Get the libraries for Linux
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -qy --no-install-recommends libgl1-mesa-dev libgl1-mesa-dri libwayland-dev libx11-dev libxkbcommon-dev xorg-dev xvfb
+
+      - name: Build and test the Transition program
+        run: |
+          cmake -S transition -B transition/build
+          cmake --build transition/build --config Release --target Transition --parallel 4
+          if [ "$RUNNER_OS" = Windows ]; then program=transition/build/Release/Transition.exe
+          else program=transition/build/Transition; fi
+          python3 transition/tests/run_tests.py $program
+          cp $program converter/program/
+          mv transition "$RUNNER_TEMP/"
+
+      - name: Test
+        run: |
+          go vet ./...
+          go test ./... -v | tee "$RUNNER_TEMP/tests.txt" | grep -E '^(---|ok|FAIL|\s+\S+_test.go)' || true
+          # A test that needs the Transition program is skipped without it; here that is a mistake too
+          if grep -qE '^\s*--- SKIP|^FAIL|^panic' "$RUNNER_TEMP/tests.txt" || ! grep -q '^ok' "$RUNNER_TEMP/tests.txt"; then
+            tail -50 "$RUNNER_TEMP/tests.txt"
+            exit 1
+          fi
+
+      - name: Build
+        run: |
+          case "$RUNNER_OS" in
+            Windows) go build -trimpath -ldflags "-s -w -H=windowsgui -extldflags=-static" -o UpdateIDF.exe . ;;
+            *) go build -trimpath -ldflags "-s -w" -o UpdateIDF . ;;
+          esac
+
+      - name: Package
+        run: |
+          version=0.0.0
+          if [ "$GITHUB_REF_TYPE" = tag ]; then version=${GITHUB_REF_NAME#v}; fi
+          licenses="LICENSE LICENSE-EnergyPlus.txt LICENSE-libraries.txt"
+          mkdir -p package/UpdateIDF
+          case "$RUNNER_OS" in
+            Windows) mv UpdateIDF.exe package/ ;; # it shows the licenses itself
+            Linux)
+              cp UpdateIDF icon.png $licenses package/UpdateIDF/
+              tar -C package -czf package/UpdateIDF-${{ matrix.system }}.tar.gz UpdateIDF ;;
+            macOS)
+              bash packaging/mac.sh "${version%%-*}" package/UpdateIDF
+              cp $licenses package/UpdateIDF/
+              ditto -c -k --keepParent package/UpdateIDF package/UpdateIDF-${{ matrix.system }}.zip ;;
+          esac
+
+      - name: Open the window
+        if: runner.os != 'Windows' # the Windows machines have no OpenGL
+        run: |
+          if [ "$RUNNER_OS" = Linux ]; then start="xvfb-run -a package/UpdateIDF/UpdateIDF"
+          else start=package/UpdateIDF/UpdateIDF.app/Contents/MacOS/UpdateIDF; fi
+          $start >window.txt 2>&1 &
+          sleep 15
+          cat window.txt
+          kill -0 $! # fails if the program has ended
+          kill $!
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: UpdateIDF-${{ matrix.system }}
+          path: |
+            package/UpdateIDF.exe
+            package/UpdateIDF-*
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: files
+          merge-multiple: true
+      - name: Make a draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" files/* --repo "$GITHUB_REPOSITORY" --verify-tag --draft --prerelease --generate-notes

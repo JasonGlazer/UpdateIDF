@@ -1,2 +1,4 @@
 /converter/program/Transition*
 *.exe
+/UpdateIDF
+/package/
